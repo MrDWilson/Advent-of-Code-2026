@@ -1,6 +1,6 @@
 ## Advent of Code Template
 
-This repository is a batteries-included starter for solving Advent of Code in either **.NET 10** or **TypeScript (Bun)**. Both stacks share the same mental model: drop your puzzle inputs in the `Data` folders, inherit from a `SolutionBase`, and call a loader helper (`LoadLines`, `LoadGrid`, etc.) inside `Solve()`. Point the runner at a particular day/part via `appsettings.json` and iterate quickly with either `dotnet run` or `bun run`.
+This repository is a batteries-included starter for solving Advent of Code in **.NET 10**, **TypeScript (Bun)**, or **Python 3**. All stacks share the same mental model: drop your puzzle inputs in the `Data` folders, inherit from a `SolutionBase`, and call a loader helper (`LoadLines`, `LoadGrid`, etc.) inside `Solve()`. Point the runner at a particular day/part via `appsettings.json` and iterate quickly with `dotnet run`, `bun run`, or `python main.py`.
 
 ### Repo Usage
 
@@ -20,6 +20,11 @@ The easiest way to utilise this repo would be to make a fork to host yourself, a
 │   ├── index.ts              # Entry point
 │   ├── Helpers/, Models/, Services/ (TS twins of the .NET pieces)
 │   └── Solutions/            # Mirrored structure for TS solvers
+├── python/                   # Python 3 runner
+│   ├── main.py               # Entry point
+│   ├── helpers/, models/, services/ (Py twins)
+│   ├── solutions/            # Solver classes
+│   └── Solutions/            # Data directories consumed by the Python loader
 ├── EXAMPLE.md                # Day 1 (2024) puzzle write-up for Day100 example
 └── Makefile                  # Convenience commands for build/run in each stack
 ```
@@ -79,6 +84,22 @@ cd typescript && bun install && bun run index.ts
 
 The TypeScript runner mirrors the .NET one: it builds a list of classes implementing `ISolution`, respects the same `appsettings.json`, and outputs answers to stdout.
 
+### Running the Python Solutions
+
+Prerequisites: Python 3.11+ (earlier versions should work too) and optionally a virtual environment.
+
+```bash
+# (Optional) create a venv and install dependencies
+make dev-python
+
+# Execute the selected puzzle
+make run-python
+# or manually
+cd python && (. .venv/bin/activate 2>/dev/null || true) && python main.py
+```
+
+The Python runner behaves just like the others: it builds every `SolutionBase` descendant, honours `appsettings.json`, and prints the selected answer.
+
 ### Writing a New Solution (.NET)
 
 1. Copy `dotnet/Solutions/DayNN/DayNN.cs` from a previous day or create a new folder.
@@ -137,11 +158,35 @@ The TypeScript runner mirrors the .NET one: it builds a list of classes implemen
 
 Registering the class is automatic—just export it from its file.
 
+### Writing a New Solution (Python)
+
+1. Create `python/solutions/dayNN/dayNN.py`.
+2. Extend the Python `SolutionBase`:
+
+   ```py
+   from solutions import SolutionBase
+
+
+   class Day07(SolutionBase):
+       @property
+       def day(self) -> int:
+           return 7
+
+       def solve(self) -> str:
+           rows = self.load_lines(int)
+           # TODO: puzzle logic
+           return str(result)
+   ```
+
+3. The helper surface matches the other stacks: `load_raw`, `load_lines`, `load_grid`, `load_items`, plus `current_options` for branching between parts.
+
+Solutions register themselves by virtue of being imported in `python/main.py`.
+
 ### Logging & Utilities
 
-- **Debug helpers:** `dotnet/Helpers/Debug.cs` (`Debug.WriteLine`, `Debug.WriteLine(IEnumerable<IEnumerable<T>>)`), and `typescript/Helpers/Debug.ts` (`Debug.writeLine`, `Debug.writeNested`) make it easy to dump arrays or matrices while iterating on solutions.
-- **Grid model:** both languages ship a `Grid<T>` with convenience methods (`get`, `findItems`, `findConnectedRegion`, `calculateRegionPerimeter`, etc.) for 2D puzzles.
-- **Extensions (C#) / helpers (TS):** common utility functions live under `Helpers/Extensions.*` if you need grouped iteration patterns.
+- **Debug helpers:** `dotnet/Helpers/Debug.cs`, `typescript/Helpers/Debug.ts`, and `python/helpers/debug.py` each expose simple `writeLine`/`write_nested` helpers for dumping iterables while iterating on solutions.
+- **Grid model:** every stack ships a `Grid<T>`/`Grid` type with convenience methods (`get`, `findItems`, `findConnectedRegion`, `calculateRegionPerimeter`, etc.) for 2D puzzles.
+- **Extensions / helpers:** shared utility routines live under `Helpers/Extensions.*` (C#), `Helpers/Extensions.ts`, and Python’s helper modules if you need grouped iteration patterns.
 
 ### Example Puzzle (Day 100)
 
@@ -151,12 +196,12 @@ The `Day100` folder in each language shows a complete implementation for 2024 Da
 
 1. Update `appsettings.json` to point at the day/part you’re tackling.
 2. Drop AoC inputs into the corresponding `Data` files (use `Test` for sample inputs, `Full` for your full dataset).
-3. Implement/modify the solver in `.cs` and/or `.ts`.
-4. Run via `make run-dotnet` or `make run-typescript`.
+3. Implement/modify the solver in `.cs`, `.ts`, or `.py`.
+4. Run via `make run-dotnet`, `make run-typescript`, or `make run-python`.
 5. Use the Debug helpers to inspect data structures or intermediate states.
 
 ### Language Requirements
 
-The templates have been implemented using .NET 10 and Bun, but these are not hard requirements. The .NET version can be changed in the .csproj, and another package manager for Node can be used if desired.
+The templates target .NET 10, Bun + TypeScript 5, and Python 3.11+ by default, but those are not hard requirements. You can change the target framework in the `.csproj`, switch to your preferred Node package manager, or pin a different Python version/virtual environment strategy if desired.
 
 Happy coding!
