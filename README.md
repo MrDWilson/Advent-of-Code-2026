@@ -2,6 +2,10 @@
 
 This repository is a batteries-included starter for solving Advent of Code in either **.NET 10** or **TypeScript (Bun)**. Both stacks share the same mental model: drop your puzzle inputs in the `Data` folders, inherit from a `SolutionBase`, and call a loader helper (`LoadLines`, `LoadGrid`, etc.) inside `Solve()`. Point the runner at a particular day/part via `appsettings.json` and iterate quickly with either `dotnet run` or `bun run`.
 
+### Repo Usage
+
+The easiest way to utilise this repo would be to make a fork to host yourself, as then you will be able to use source control for your solutions (and share them with others if you choose!).
+
 ### Repo Layout
 
 ```
