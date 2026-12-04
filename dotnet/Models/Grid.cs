@@ -23,6 +23,9 @@ public class Grid<T>(List<List<T>> _data)
         }
     }
 
+    public int RowCount => _data.Count;
+    public int ColumnCount = _data.FirstOrDefault()?.Count ?? 0;
+
     public Grid<T> Copy()
     {
         return new(_data.Select(x => x.ToList()).ToList());
